@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GFS Dashboard — An toàn Hệ điều hành</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ═══════════════ HEADER ═══════════════ -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">GFS <span class="logo-sub">Simulator</span></span>
+            </div>
+            <div class="header-badge">An toàn Hệ điều hành — PTIT</div>
+        </div>
+        <div class="header-right">
+            <div class="master-status" id="masterStatus">
+                <span class="pulse-dot online"></span>
+                <span>Master Server</span>
+                <span class="port-tag">:8000</span>
+            </div>
+            <button class="btn-refresh" onclick="refreshAll()" title="Refresh">⟳</button>
+        </div>
+    </header>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <main class="main">
+
+        <!-- ── LEFT COLUMN ── -->
+        <aside class="sidebar">
+
+            <!-- Cluster topology -->
+            <section class="card" id="clusterCard">
+                <div class="card-title">
+                    <span class="card-icon">🗂️</span> Cluster Topology
+                </div>
+                <div class="cluster-diagram" id="clusterDiagram">
+                    <!-- filled by JS -->
+                </div>
+            </section>
+
+            <!-- Storage chart -->
+            <section class="card">
+                <div class="card-title">
+                    <span class="card-icon">📊</span> Chunk Distribution
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="chunkChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Stats -->
+            <section class="card stats-card">
+                <div class="stat-item">
+                    <span class="stat-label">Total Files</span>
+                    <span class="stat-value" id="statFiles">—</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Chunks</span>
+                    <span class="stat-value" id="statChunks">—</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Online Servers</span>
+                    <span class="stat-value" id="statOnline">—</span>
+                </div>
+            </section>
+
+        </aside>
+
+        <!-- ── RIGHT COLUMN ── -->
+        <div class="content">
+
+            <!-- Upload -->
+            <section class="card">
+                <div class="card-title"><span class="card-icon">⬆️</span> Upload File</div>
+                <div class="upload-zone" id="dropZone">
+                    <div class="upload-icon">📁</div>
+                    <p>Kéo thả file vào đây hoặc</p>
+                    <label class="btn-primary" for="fileInput">Chọn file</label>
+                    <input type="file" id="fileInput" multiple hidden />
+                </div>
+                <div class="progress-wrap hidden" id="uploadProgress">
+                    <div class="progress-header">
+                        <div class="progress-label" id="uploadLabel">Đang upload...</div>
+                        <button class="btn-cancel" id="cancelBtn" onclick="cancelUpload()">✕ Huỷ</button>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="progress-stats" id="progressStats"></div>
+                </div>
+            </section>
+
+            <!-- File Browser -->
+            <section class="card">
+                <div class="card-title">
+                    <span class="card-icon">🗄️</span> File Browser
+                    <span class="count-badge" id="fileCount">0</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="file-table" id="fileTable">
+                        <thead>
+                            <tr>
+                                <th>Tên file</th>
+                                <th>Số chunks</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileTableBody">
+                            <tr class="empty-row">
+                                <td colspan="3">Chưa có file nào</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Live Log -->
+            <section class="card log-card">
+                <div class="card-title">
+                    <span class="card-icon">🖥️</span> Live System Log
+                    <span class="ws-badge" id="wsBadge">connecting...</span>
+                    <button class="btn-clear" onclick="clearLog()">Xoá log</button>
+                </div>
+                <div class="log-panel" id="logPanel"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ═══════════════ DOWNLOAD MODAL ═══════════════ -->
+    <div class="modal-overlay hidden" id="downloadModal">
+        <div class="modal">
+            <div class="modal-title">📥 Đang tải xuống...</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="dlProgressBar" style="width:0%"></div>
+            </div>
+            <div class="modal-info" id="dlInfo">Kết nối đến Master Server...</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
